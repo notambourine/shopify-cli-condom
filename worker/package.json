@@ -22,8 +22,8 @@
   },
   "devDependencies": {
     "@notambourine/brand-kit": "4.5.0",
-    "@types/node": "^26.6.10",
-    "lockfile-lint": "^5.1.0",
+    "@types/node": "^26.6.11",
+    "lockfile-lint": "^5.1.1",
     "typescript": "^7.0.2"
   }
 }
