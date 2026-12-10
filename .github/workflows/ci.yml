@@ -12,7 +12,7 @@ jobs:
   fleet:
     permissions:
       contents: read
-    uses: notambourine/fleet-actions/.github/workflows/fleet-ci.yml@24ed5c48cf820365e51f9753cfaf48616e7635b3 # v1.12.10
+    uses: notambourine/fleet-actions/.github/workflows/fleet-ci.yml@c0edcd00c5f251a27a11b5bc11a7122137a58e7d # v1.13.0
     with:
       vet: true # One manifest with one dependency; the scan costs seconds.
       runs-on: blacksmith-2vcpu-ubuntu-2404
@@ -27,7 +27,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -41,7 +41,7 @@ jobs:
       # then emits as a hardlink entry that consumers cannot extract.
       - run: sfw npm ci --ignore-scripts
 
-      - uses: notambourine/fleet-actions/tools/wormhook@24ed5c48cf820365e51f9753cfaf48616e7635b3 # v1.12.10
+      - uses: notambourine/fleet-actions/tools/wormhook@c0edcd00c5f251a27a11b5bc11a7122137a58e7d # v1.13.0
 
       # No guarddog: its heuristics fire on @shopify/cli's own minified bundle,
       # which this repo exists to vendor. Socket, vet, and wormhook cover the tree.
@@ -65,7 +65,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
