@@ -21,8 +21,8 @@
     "graphql": "17.1.0"
   },
   "devDependencies": {
-    "@notambourine/brand-kit": "4.5.1",
-    "@types/node": "^26.6.11",
+    "@notambourine/brand-kit": "4.7.0",
+    "@types/node": "^26.6.12",
     "lockfile-lint": "^5.1.1",
     "typescript": "^7.0.2"
   }
