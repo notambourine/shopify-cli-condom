@@ -1,6 +1,6 @@
 {
   "name": "@notambourine/shopify-cli-condom",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Practice safe theme development. A Shopify CLI wrapper that runs theme dev and theme pull and never writes to your live theme.",
   "repository": {
     "type": "git",
