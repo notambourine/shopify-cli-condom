@@ -17,7 +17,7 @@ themes.
 
 ## Install
 
-You need Node.js 24 or newer. Install with lifecycle scripts disabled:
+You need Node.js 24.1 or newer. Install with lifecycle scripts disabled:
 
 ```sh
 npm install --ignore-scripts --save-dev @notambourine/shopify-cli-condom
