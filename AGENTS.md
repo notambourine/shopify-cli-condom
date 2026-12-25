@@ -29,6 +29,7 @@ Tests                     beside each package
 - Publish compiled `dist/`. Node does not strip types under `node_modules`.
 - Pack native binaries for every supported platform. npm resolves them per host, and consumers cannot backfill a bundled tree.
 - Expect `release.yml` to publish a patch when a merged Dependabot PR changes the bundled packages. Merging a Shopify CLI bump therefore approves its release.
+- Merge a Shopify CLI bump only once that version has been on npm for 24 hours. Dependabot opens it without a cooldown.
 - Release every other change by hand: bump `package.json` past the latest tag, which automatic releases move ahead of it, then push the matching `v*` tag.
 - Verify Shopify CLI behavior against the pinned distribution before relying on it.
 
