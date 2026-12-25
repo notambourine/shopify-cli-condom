@@ -68,10 +68,12 @@ jobs:
           registry-url: https://registry.npmjs.org
           package-manager-cache: false # A cache hit would publish a tree the lockfile did not resolve.
 
-      # Keep this after setup-node and before npm ci so its npm shim wins.
       - uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
         with:
           mode: firewall-free
+          # Shims would route npm publish through the firewall too, and the versions
+          # published that way carry no provenance. The install below calls sfw itself.
+          shims: "false"
 
       # Install scripts hard-link esbuild's platform binary into the bundle, which npm pack
       # then emits as a hardlink entry that consumers cannot extract.
@@ -88,7 +90,8 @@ jobs:
         env:
           VERSION: ${{ needs.version.outputs.version }}
 
-      - run: npm publish
+      # Explicit, because npm publishes unsigned when its automatic provenance fails.
+      - run: npm publish --provenance
 
       - name: create github release
         env:
