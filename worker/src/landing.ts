@@ -1,7 +1,18 @@
 import { brandFavicon, brandLockup, brandStyles, ogImage } from './brand.generated.ts';
 
-const title = 'shopify-cli-condom proxy: let AI agents run theme dev on your real store';
-const description = 'Give an agent a sealed token that reads any theme and writes only to development themes. The proxy refuses every write to your live theme.';
+const title = 'shopify-cli-condom · safe theme development for AI agents';
+const description = 'Your AI agent can work on your Shopify theme with real store data. It can read any theme but only edit development themes.';
+const source = 'https://github.com/notambourine/shopify-cli-condom';
+const hosting = `${source}/blob/main/worker/README.md`;
+
+const lane = (request: string, destination?: string) => `
+          <li class="lane${destination ? '' : ' lane--no'}">
+            <span class="lane__ask">${request}</span>
+            <span class="lane__end">${destination ? `<span class="sr">Allowed: </span>${destination}` : 'Refused'}</span>
+            <span class="lane__in" aria-hidden="true"></span>
+            <span class="lane__mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${destination ? '<path d="M20 6 9 17l-5-5"/>' : '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'}</svg></span>
+            <span class="lane__out" aria-hidden="true"></span>
+          </li>`;
 
 const render = (host: string) => `<!doctype html>
 <html lang="en">
@@ -27,165 +38,134 @@ const render = (host: string) => `<!doctype html>
     ${brandStyles}
     * { box-sizing: border-box; }
     body { margin: 0; }
-    .nt-measure { margin-inline: 0; }
-    .flow { --gate: 184px; --lead: var(--sp-10); max-width: 880px; margin: 0; font-size: var(--fs-body); line-height: var(--lh-tight); color: var(--fg2); }
-    .flow ol { list-style: none; margin: 0; padding: 0; }
-    .flow__row { display: grid; grid-template-columns: minmax(0, 1fr) var(--gate) minmax(0, 1fr); }
-    .flow__row > * { display: flex; align-items: center; min-width: 0; padding-block: var(--sp-4); }
-    .flow__head > * { flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
-    .flow__head > .flow__gate { align-items: center; text-align: center; padding-inline: var(--sp-2); border-top: 1px solid var(--line); border-radius: var(--r-md) var(--r-md) 0 0; }
-    .flow__head b { font-family: var(--font-accent); font-weight: var(--fw-semibold); color: var(--fg1); }
-    .flow__head small { font-size: var(--fs-caption); color: var(--fg3); }
-    .flow__gate { background: var(--bg-card); border-inline: 1px solid var(--line); }
-    .flow li:last-child > * { padding-bottom: var(--sp-6); border-bottom: 1px solid transparent; }
-    .flow li:last-child .flow__gate { border-bottom: 1px solid var(--line); border-radius: 0 0 var(--r-md) var(--r-md); }
-    .flow__head > :last-child { padding-left: calc(var(--lead) + var(--sp-3)); }
-    .flow__req { gap: var(--sp-3); }
-    .flow__req::after, .flow li .flow__gate::before, .flow li .flow__gate::after, .flow__row--ok .flow__dest::before { content: ''; flex: 1 0 var(--sp-3); border-top: 2px solid var(--support); }
-    .flow__row--ok .flow__dest::before { flex: 0 0 var(--lead); }
-    .flow li.flow__row--no .flow__req::after, .flow li.flow__row--no .flow__gate::before { border-top: 2px dashed var(--line-control); }
-    .flow li.flow__row--no .flow__gate::after { border-color: transparent; }
-    .flow__mark { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--support); color: var(--support-fg); }
-    .flow__row--no .flow__mark { border-color: var(--line-control); color: var(--fg2); }
-    .flow__tip { flex: none; margin-left: -7px; color: var(--support); }
-    .flow__dest > span { margin-left: var(--sp-3); color: var(--fg1); }
-    .flow__row--no .flow__dest > span { margin-left: calc(var(--lead) + var(--sp-3)); color: var(--fg3); }
-    .flow__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    @media (max-width: 640px) { .flow { --gate: 76px; --lead: var(--sp-3); font-size: var(--fs-caption); } .flow__req { gap: var(--sp-2); } }
-    pre { overflow-x: auto; margin: 0; padding: var(--sp-5); background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--r-md); color: var(--fg1); }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .intro { max-width: 38em; margin-top: var(--sp-6); font-size: 1.125rem; }
+    .map { --gate: clamp(4.5rem, 16vw, 13rem); margin: clamp(2.5rem, 6vw, 4.5rem) 0 0; }
+    .map ol { list-style: none; margin: 0; padding: 0; }
+    .map__head, .lane { display: grid; grid-template-columns: minmax(0, 1fr) var(--gate) minmax(0, 1fr); }
+    .map__head { font-size: var(--fs-caption); line-height: var(--lh-tight); }
+    .map__head b { display: block; font-size: clamp(1rem, 2.2vw, 1.5rem); font-weight: var(--fw-bold); color: var(--fg1); }
+    .map__head > * { padding-bottom: var(--sp-5); }
+    .map__head > :last-child, .lane__end { text-align: right; }
+    .map__gate { padding: var(--sp-5) var(--sp-2); text-align: center; border-radius: var(--r-md) var(--r-md) 0 0; }
+    .lane { position: relative; grid-template-rows: 1fr auto; align-items: center; font-size: clamp(0.9375rem, 1.9vw, 1.25rem); line-height: var(--lh-tight); }
+    .lane::before { content: ''; grid-area: 1 / 2 / 3 / 3; align-self: stretch; background: var(--nt-bg); }
+    .lane:last-child::before { border-radius: 0 0 var(--r-md) var(--r-md); }
+    .lane__ask, .lane__end { align-self: end; padding-top: var(--sp-6); color: var(--fg1); font-weight: var(--fw-semibold); }
+    .lane__ask { grid-area: 1 / 1; padding-right: var(--sp-3); }
+    .lane__end { grid-area: 1 / 3; padding-left: var(--sp-3); }
+    .lane__in, .lane__out { height: 0; border-top: 4px solid var(--support-fg); }
+    .lane__in { grid-area: 2 / 1; }
+    .lane__out { grid-area: 2 / 3; position: relative; margin-right: 3px; }
+    .lane__out::after { content: ''; position: absolute; right: 0; top: -9px; width: 14px; height: 14px; border: solid var(--support-fg); border-width: 4px 4px 0 0; transform: rotate(45deg); }
+    .lane__mark { grid-area: 2 / 2; display: flex; align-items: center; height: 56px; color: var(--nt-mint); }
+    .lane__mark::before, .lane__mark::after { content: ''; flex: 1; border-top: 4px solid; }
+    .lane__mark svg { flex: none; margin-inline: var(--sp-2); }
+    .lane--no .lane__end { color: var(--fg3); font-weight: var(--fw-regular); }
+    .lane--no .lane__in { border-top: 4px dashed var(--line-control); }
+    .lane--no .lane__out, .lane--no .lane__mark::before, .lane--no .lane__mark::after { visibility: hidden; }
+    .lane--no .lane__mark { color: var(--nt-fg2-dark); }
+    pre { overflow-x: auto; margin: var(--sp-8) 0 0; padding: var(--sp-6); background: var(--nt-bg); border-radius: var(--r-md); color: var(--nt-fg1-dark); line-height: 1.8; }
+    .limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--sp-10) clamp(2rem, 6vw, 5rem); margin-top: var(--sp-10); }
+    .limits p { max-width: 32em; margin-top: var(--sp-2); }
   </style>
 </head>
 <body>
   <a class="nt-skip" href="#main">Skip to content</a>
-  <header class="nt-header">
-    <a href="https://notambourine.com" class="nt-brand" aria-label="NoTambourine home"><img src="${brandLockup}" alt=""></a>
-    <span class="nt-nav-note">shopify-cli-condom</span>
-    <nav class="nt-header__links" aria-label="Primary">
-      <a href="#setup">Setup</a>
-      <a href="#limits">Limits</a>
-      <a href="https://github.com/notambourine/shopify-cli-condom">Source</a>
-    </nav>
-    <a class="nt-header__cta nt-btn nt-btn--secondary nt-btn--sm" href="https://notambourine.com/tom">Start a conversation</a>
-  </header>
+  <div class="nt-cover theme-dark">
+    <header class="nt-header">
+      <a href="https://notambourine.com" class="nt-brand" aria-label="NoTambourine home"><img src="${brandLockup}" alt=""></a>
+      <nav class="nt-header__links" aria-label="Primary">
+        <a href="#how">How it works</a>
+        <a href="#setup">Setup</a>
+        <a href="#limits">Limits</a>
+      </nav>
+      <a class="nt-header__cta nt-btn nt-btn--secondary nt-btn--sm" href="https://notambourine.com/tom">Talk to Tom</a>
+    </header>
+    <div class="nt-wrap">
+      <h1>Practice safe theme development.</h1>
+      <p>Your AI agent can work on your Shopify theme with your real products and settings. It can look at any theme you have, but it can only edit development themes.</p>
+      <a class="nt-btn nt-btn--primary nt-btn--lg" href="${source}">View on GitHub</a>
+    </div>
+  </div>
   <main id="main">
-    <section class="nt-section nt-stack" style="--gap: var(--sp-8); border-top: 0">
-      <div class="nt-stack" style="--gap: var(--sp-5)">
-        <p class="eyebrow">Theme development for AI agents</p>
-        <h1 class="display">Practice <em>safe</em> theme development.</h1>
-      </div>
-      <p class="lede nt-measure">Let an AI agent run <code>theme dev</code> against your real store data, unattended. It works with a sealed token that expires, reads any theme, and writes only to development themes. Your Theme Access token stays on the proxy.</p>
-      <div class="nt-cluster" style="--gap: var(--sp-4)">
-        <a class="nt-btn nt-btn--primary nt-btn--lg" href="#setup">Connect an agent</a>
-        <a class="nt-btn nt-btn--ghost nt-btn--lg" href="#limits">Read the limits</a>
-      </div>
-    </section>
-
-    <section class="nt-section nt-stack" style="--gap: var(--sp-8)" aria-labelledby="problem">
-      <div class="nt-stack nt-measure" style="--gap: var(--sp-5)">
-        <p class="eyebrow">Why it exists</p>
-        <h2 id="problem">Agents build better themes on <em>real</em> store data.</h2>
-        <p>An agent that previews against your real products, sections, and settings can check its own work before you review it. A Theme Access token has no development-only scope, though: anything that can run <code>theme dev</code> with it can also overwrite or publish your live theme. The proxy holds that token and checks every request made with a sealed copy, so you can hand the agent the store and review the result.</p>
-      </div>
-      <figure class="flow" aria-label="What the proxy does with each request an agent makes">
-        <div class="flow__row flow__head" aria-hidden="true">
-          <span><b>AI agent</b><small>holds a sealed token</small></span>
-          <span class="flow__gate"><b>Proxy</b><small>holds the Theme Access token</small></span>
-          <span><b>Your store</b><small>on Shopify</small></span>
-        </div>
-        <ol>
-        <li class="flow__row flow__row--ok">
-          <span class="flow__req"><span>Read any theme, including the live one</span></span>
-          <span class="flow__gate"><span class="flow__mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></span>
-          <span class="flow__dest"><svg class="flow__tip" width="8" height="12" viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 1 5 5-5 5"/></svg><span><span class="flow__sr">forwarded to </span>Any theme</span></span>
-        </li>
-        <li class="flow__row flow__row--ok">
-          <span class="flow__req"><span>Write to a development theme</span></span>
-          <span class="flow__gate"><span class="flow__mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></span>
-          <span class="flow__dest"><svg class="flow__tip" width="8" height="12" viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 1 5 5-5 5"/></svg><span><span class="flow__sr">forwarded to </span>Development themes</span></span>
-        </li>
-        <li class="flow__row flow__row--no">
-          <span class="flow__req"><span>Write to the live theme</span></span>
-          <span class="flow__gate"><span class="flow__mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></span>
-          <span class="flow__dest"><span>Refused</span></span>
-        </li>
-        <li class="flow__row flow__row--no">
-          <span class="flow__req"><span>Publish a theme</span></span>
-          <span class="flow__gate"><span class="flow__mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></span>
-          <span class="flow__dest"><span>Refused</span></span>
-        </li>
-        <li class="flow__row flow__row--no">
-          <span class="flow__req"><span>Any request <code>theme dev</code> and <code>theme pull</code> do not make</span></span>
-          <span class="flow__gate"><span class="flow__mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></span>
-          <span class="flow__dest"><span>Refused</span></span>
-        </li>
-        </ol>
-      </figure>
-    </section>
-
-    <section class="nt-section nt-stack" style="--gap: var(--sp-8)" aria-labelledby="works">
-      <div class="nt-stack nt-measure" style="--gap: var(--sp-5)">
-        <p class="eyebrow">How it works</p>
-        <h2 id="works">The agent holds a token that cannot <em>publish</em>.</h2>
-      </div>
-      <div class="nt-grid">
-        <article class="nt-card nt-stack" style="--gap: var(--sp-2)">
-          <h3 style="font-size: var(--fs-h4)">Sealed</h3>
-          <p>Each sealed token is encrypted to this proxy and bound to one store. Agents and developers never see the Theme Access token inside it.</p>
-        </article>
-        <article class="nt-card nt-stack" style="--gap: var(--sp-2)">
-          <h3 style="font-size: var(--fs-h4)">Checked</h3>
-          <p>Before it forwards a write or a preview, the proxy confirms the target is a development theme.</p>
-        </article>
-        <article class="nt-card nt-stack" style="--gap: var(--sp-2)">
-          <h3 style="font-size: var(--fs-h4)">Expiring</h3>
-          <p>Every sealed token carries an expiry date. After it, the proxy refuses the token.</p>
-        </article>
+    <section class="nt-band theme-light" id="how">
+      <div class="nt-wrap">
+        <h2>Theme access that's intern and agent proof</h2>
+        <p class="intro">On Shopify, anyone with a token to edit a development theme can also overwrite your live one. Shopify won't let you grant one without the other. The proxy does. It keeps your Theme Access token and accepts sealed copies that can only edit development themes.</p>
+        <figure class="map" aria-label="Which requests the proxy allows">
+          <div class="map__head" aria-hidden="true">
+            <span><b>Agent or intern</b>has a sealed token</span>
+            <span class="map__gate theme-dark"><b>Proxy</b>has the real one</span>
+            <span><b>Your store</b>on Shopify</span>
+          </div>
+          <ol>${lane('Read any theme, even the live one', 'Any theme')}${lane('Edit a development theme', 'Development themes')}${lane('Edit any other theme')}${lane('Publish a theme')}
+          </ol>
+        </figure>
       </div>
     </section>
+    <section class="nt-band theme-light" id="setup">
+      <div class="nt-wrap">
+        <h2>Install the package and give it a sealed token</h2>
+        <p class="intro">The package runs <code>theme dev</code> and <code>theme pull</code> and rejects every other Shopify CLI command. Whoever runs your proxy issues the token. Load it from a secret manager.</p>
+<pre tabindex="0"><code>npm install --ignore-scripts --save-dev @notambourine/shopify-cli-condom
 
-    <section class="nt-section" id="setup" aria-labelledby="setup-heading">
-      <div class="nt-stack nt-measure" style="--gap: var(--sp-5)">
-        <p class="eyebrow">Setup</p>
-        <h2 id="setup-heading">Point the agent's wrapper at this <em>proxy</em>.</h2>
-        <p>Load both values into the agent's environment from a secret manager:</p>
-<pre><code>SHOPIFY_CLI_CONDOM_PROXY=${host}
-SHOPIFY_CLI_THEME_TOKEN=shptka_sealed_...</code></pre>
-        <p>Install the wrapper from the <a href="https://github.com/notambourine/shopify-cli-condom">README</a>.</p>
+SHOPIFY_CLI_CONDOM_PROXY=${host}
+SHOPIFY_CLI_THEME_TOKEN=shptka_sealed_...
+
+npx shopify-cli-condom dev --store your-store</code></pre>
       </div>
     </section>
-
-    <section class="nt-section" id="limits" aria-labelledby="limits-heading">
-      <div class="nt-stack nt-measure" style="--gap: var(--sp-5)">
-        <p class="eyebrow">Limits</p>
-        <h2 id="limits-heading">What a sealed token can <em>still</em> do.</h2>
-        <div class="nt-card nt-card--accent nt-stack" style="--gap: var(--sp-3)">
-          <p>A sealed token, held by your agent or stolen from it, can still read every theme and create, edit, or delete development themes on its store until it expires. It cannot write to the live theme.</p>
-          <p>The proxy limits the sealed token only. An agent that also holds the raw Theme Access token can skip the proxy, so keep that token out of its environment.</p>
-          <p>You cannot revoke a single token. Rotate the Theme Access token to invalidate every sealed copy.</p>
-          <p>Whoever runs this proxy can decrypt every token sent to it. If you cannot extend that trust, <a href="https://github.com/notambourine/shopify-cli-condom/blob/main/worker/README.md">host your own</a>.</p>
+    <section class="nt-band theme-light" id="limits">
+      <div class="nt-wrap">
+        <h2>What a sealed token can still do</h2>
+        <div class="limits">
+          <div>
+            <h3>If someone copies it</h3>
+            <p>They can read every theme and create, edit or delete development themes on that one store until the token expires.</p>
+          </div>
+          <div>
+            <h3>If you need to cancel it</h3>
+            <p>You can't cancel just one. Rotating the Theme Access token cancels every sealed copy.</p>
+          </div>
+          <div>
+            <h3>If the agent also has the real token</h3>
+            <p>It can go around the proxy and change your live theme. Keep the Theme Access token out of its environment.</p>
+          </div>
+          <div>
+            <h3>If someone else runs the proxy</h3>
+            <p>They can decrypt every token you send it. If you'd rather not trust them with that, <a href="${hosting}">host your own</a>.</p>
+          </div>
         </div>
       </div>
     </section>
   </main>
-  <footer class="nt-footer">
-    <a href="https://notambourine.com" class="nt-brand" aria-label="NoTambourine home"><img src="${brandLockup}" alt=""></a>
-    <nav class="nt-footer__groups" aria-label="Site">
-      <div>
-        <p class="nt-footer__label">shopify-cli-condom</p>
-        <ul>
-          <li><a href="https://github.com/notambourine/shopify-cli-condom">Source</a></li>
-          <li><a href="https://github.com/notambourine/shopify-cli-condom/blob/main/worker/README.md">Host your own proxy</a></li>
-        </ul>
-      </div>
-      <div>
-        <p class="nt-footer__label">NoTambourine</p>
-        <ul>
-          <li><a href="https://notambourine.com/tom">Start a conversation</a></li>
-        </ul>
-      </div>
-    </nav>
-    <p class="nt-footer__legal">NoTambourine · a boutique AI-native engineering agency</p>
-  </footer>
+  <div class="nt-cover nt-cover--end theme-dark">
+    <div class="nt-wrap">
+      <h2>Go ahead, give the intern a token.</h2>
+      <p>The code and tests are on GitHub, along with instructions for running the proxy yourself.</p>
+      <a class="nt-btn nt-btn--primary nt-btn--lg" href="${source}">View on GitHub</a>
+    </div>
+    <footer class="nt-footer">
+      <a href="https://notambourine.com" class="nt-brand" aria-label="NoTambourine home"><img src="${brandLockup}" alt=""></a>
+      <nav class="nt-footer__groups" aria-label="Site">
+        <div>
+          <p class="nt-footer__label">shopify-cli-condom</p>
+          <ul>
+            <li><a href="${source}">Source</a></li>
+            <li><a href="${hosting}">Host your own proxy</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="nt-footer__label">NoTambourine</p>
+          <ul>
+            <li><a href="https://notambourine.com/tom">Talk to Tom</a></li>
+          </ul>
+        </div>
+      </nav>
+      <p class="nt-footer__legal">NoTambourine · a boutique AI-native engineering agency</p>
+    </footer>
+  </div>
 </body>
 </html>`;
 
