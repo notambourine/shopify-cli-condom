@@ -183,10 +183,10 @@ test('serves a public landing page without touching Shopify', async () => {
   assert.match(response.headers.get('content-type') ?? '', /^text\/html/);
   assert.match(response.headers.get('content-security-policy') ?? '', /frame-ancestors 'none'/);
   const body = await response.text();
-  assert.match(body, /Practice <em>safe<\/em> theme development/);
-  assert.match(body, /holds a token that cannot <em>publish<\/em>/);
-  assert.match(body, /can still read every theme and create, edit, or delete development themes/);
-  assert.match(body, /raw Theme Access token can skip the proxy/);
+  assert.match(body, /Practice safe theme development/);
+  assert.match(body, /<span class="lane__ask">Publish a theme<\/span>\s*<span class="lane__end">Refused<\/span>/);
+  assert.match(body, /can read every theme and create, edit or delete development themes/);
+  assert.match(body, /It can go around the proxy and change your live theme/);
   assert.match(body, /github\.com\/notambourine\/shopify-cli-condom/);
   assert.match(body, /SHOPIFY_CLI_CONDOM_PROXY=proxy\.example/);
   assert.match(body, /<link rel="icon" type="image\/svg\+xml" href="data:image\/svg\+xml;base64,/);
