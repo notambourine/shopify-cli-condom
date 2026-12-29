@@ -48,9 +48,9 @@ CLI storage. It ignores repository environments and cached theme IDs.
 
 The child process starts from an allowlisted environment. Shopify flags, plugin
 paths, `NODE_OPTIONS`, and unrelated credentials stay out. The package bundles
-one exact Shopify CLI version and does not put its `shopify` binary on your
-project's path. If it finds another Shopify CLI on `PATH`, it warns you that the
-other CLI bypasses the wrapper.
+one exact Shopify CLI version, turns off its auto-upgrade, and does not put its
+`shopify` binary on your project's path. If it finds another Shopify CLI on
+`PATH`, it warns you that the other CLI bypasses the wrapper.
 
 `pull` overwrites changed files in your working tree. It also deletes local
 theme files that the remote theme lacks, unless you pass `--nodelete`.
@@ -59,6 +59,9 @@ Edits from `dev` land in your working tree. If you add a top-level theme
 directory while the command runs, restart it. The theme's `.shopifyignore`
 applies; ignore lists in TOML environments do not. HTTP proxy variables such
 as `HTTPS_PROXY` do not reach Shopify CLI.
+
+Shopify CLI saves metafield definitions to `.shopify/metafields.json` in the
+temporary directory, so `dev` does not update that file in your theme.
 
 The wrapper removes its temporary directory on normal exit and on handled
 signals. `SIGKILL` can leave it behind. Cleanup never touches your theme files.
