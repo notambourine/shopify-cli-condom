@@ -166,6 +166,17 @@ export function cliArgs(options: CommandOptions, directory: string): string[] {
 
 const pulledDirectories = ['assets', 'blocks', 'config', 'layout', 'locales', 'sections', 'snippets', 'templates'];
 
+// Shopify CLI treats the temporary root as a global install and would upgrade itself with `npm install -g`,
+// putting an unwrapped `shopify` on PATH.
+async function disableAutoUpgrade(home: string, platform: NodeJS.Platform = process.platform): Promise<void> {
+  const name = 'shopify-cli-kit-nodejs';
+  const directory = platform === 'darwin' ? join(home, 'Library', 'Preferences', name)
+    : platform === 'win32' ? join(home, 'config', name, 'Config')
+      : join(home, 'config', name);
+  await mkdir(directory, { recursive: true });
+  await writeFile(join(directory, 'config.json'), JSON.stringify({ autoUpgradeEnabled: false }));
+}
+
 export async function prepareTheme(path?: string, command: CommandOptions['command'] = 'dev'): Promise<Theme> {
   if (command === 'pull') {
     // Pull writes through the links, so a directory missing from the source would land in the temporary root.
@@ -184,6 +195,7 @@ export async function prepareTheme(path?: string, command: CommandOptions['comma
   const cleanup = () => rm(directory, { recursive: true, force: true });
   try {
     await mkdir(home);
+    await disableAutoUpgrade(home);
     // An empty local config stops Shopify's upward search before it reaches repo defaults.
     await writeFile(join(directory, 'shopify.theme.toml'), '');
     for (const name of [...pulledDirectories, 'listings', '.shopifyignore']) {

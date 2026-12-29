@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { childEnvironment, prepareTheme } from '../src/guard.ts';
 
-test('the pinned CLI cannot reuse the user theme cache or load user plugins', async () => {
+test('the pinned CLI cannot reuse the user theme cache, load user plugins, or upgrade itself', async () => {
   const root = await mkdtemp(join(tmpdir(), 'condom-isolation-'));
   const cli = dirname(createRequire(import.meta.url).resolve('@shopify/cli/package.json'));
   const dist = join(cli, 'dist');
@@ -25,6 +25,7 @@ test('the pinned CLI cannot reuse the user theme cache or load user plugins', as
   const script = `
     import {ShopifyConfig} from ${await moduleUrl('as ShopifyConfig}')};
     import {g as getTheme, h as setTheme, r as setStore} from ${await moduleUrl('Setting development theme', 'A store is required')};
+    import {getAutoUpgradeEnabled} from ${await moduleUrl('as getAutoUpgradeEnabled')};
     import {mkdirSync, writeFileSync} from 'node:fs';
     import {join} from 'node:path';
     const config = new ShopifyConfig({root: ${JSON.stringify(cli)}});
@@ -37,11 +38,11 @@ test('the pinned CLI cannot reuse the user theme cache or load user plugins', as
         {name: 'audit-plugin', type: 'link', root: process.argv[2]}
       ]}}));
     }
-    console.log(JSON.stringify({theme: getTheme() ?? null, plugins: [...config.plugins.keys()]}));
+    console.log(JSON.stringify({theme: getTheme() ?? null, plugins: [...config.plugins.keys()], autoUpgrade: getAutoUpgradeEnabled()}));
   `;
   const run = async (env: Record<string, string | undefined>, args: string[] = []) => {
     const { stdout } = await promisify(execFile)(process.execPath, ['--input-type=module', '-e', script, ...args], { env });
-    return JSON.parse(stdout) as { theme: string | null; plugins: string[] };
+    return JSON.parse(stdout) as { theme: string | null; plugins: string[]; autoUpgrade: boolean };
   };
   try {
     const userHome = join(root, 'user');
@@ -52,11 +53,11 @@ test('the pinned CLI cannot reuse the user theme cache or load user plugins', as
     const source = { ...process.env, SHOPIFY_CLI_THEME_TOKEN: 'shptka_fixture', HOME: userHome };
     const userEnv = childEnvironment(source, userHome);
     await run(userEnv, ['seed', plugin]);
-    assert.deepEqual(await run(userEnv), { theme: '999', plugins: ['@shopify/cli', 'audit-plugin'] });
+    assert.deepEqual(await run(userEnv), { theme: '999', plugins: ['@shopify/cli', 'audit-plugin'], autoUpgrade: true });
     for (const name of ['layout', 'templates']) await mkdir(join(root, name));
     const theme = await prepareTheme(root);
     try {
-      assert.deepEqual(await run(childEnvironment(userEnv, theme.home)), { theme: null, plugins: ['@shopify/cli'] });
+      assert.deepEqual(await run(childEnvironment(userEnv, theme.home)), { theme: null, plugins: ['@shopify/cli'], autoUpgrade: false });
     } finally {
       await theme.cleanup();
     }
