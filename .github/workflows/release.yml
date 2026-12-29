@@ -4,9 +4,6 @@ on:
   push:
     tags: ["v*"]
     branches: [main]
-  # Auto-merged Dependabot PRs land with GITHUB_TOKEN, which starts no push workflow.
-  schedule:
-    - cron: "17 14 * * *"
 
 permissions:
   contents: read

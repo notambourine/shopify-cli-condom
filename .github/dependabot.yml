@@ -10,8 +10,8 @@ updates:
       default-days: 7
       exclude:
         - "@notambourine/*"
-        # Dependabot cannot give one package a shorter wait. These bumps never
-        # auto-merge, so whoever merges one holds it to 24 hours.
+        # Dependabot cannot give one package a shorter wait. Whoever merges
+        # one of these bumps holds it to 24 hours.
         - "@shopify/cli"
     groups:
       security:
